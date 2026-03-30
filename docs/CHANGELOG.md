@@ -1,5 +1,50 @@
 # Changelog
 
+## v0.2.1 (2026-03-30)
+
+### 仕様変更・バグ修正
+
+#### ポート変更
+- Web（Next.js）のポートを **3001 → 3002** に変更
+  - X投稿自動化システムが3001を使用しているため競合を回避
+  - `apps/web/package.json` の `dev` スクリプトを修正
+  - 起動ボタン.app（AppleScript）も3002に更新済み
+
+#### 配信予約バグ修正（重要）
+- **配信予約したブロードキャストが即時送信されてしまうバグを修正**
+  - 原因: `broadcast-form.tsx` で `sendNow` フラグの確認なしに `sendSegment` を呼び出していた
+  - 修正: `form.sendNow &&` ガードを追加し、予約時は送信しないよう変更
+
+#### マルチタグ AND/OR セグメント対応（新機能）
+- ブロードキャストで複数タグを選択する際に **「A かつ B（AND）」「A または B（OR）」** を明示選択できるUIを追加
+- DBに `target_conditions TEXT` カラムを追加（migration `012_broadcast_conditions.sql`）
+  ```sql
+  ALTER TABLE broadcasts ADD COLUMN target_conditions TEXT;
+  ```
+- Cron（定期実行）パスでも `buildSegmentQuery` を使ってセグメント条件を正しく処理
+- Cloudflare D1リモートへのマイグレーション適用済み
+
+#### マルチアカウント配信分離の修正
+- Cronで全アカウント共通のデータが配信される問題を修正
+- `lineAccountId` をシナリオ配信・リマインダー配信・ブロードキャスト配信のすべてに引き渡してSQLでフィルタリング
+
+#### ブロードキャスト二重送信の防止
+- 複数のWorkerインスタンスが同じ予約ブロードキャストを同時取得する競合状態を修正
+- `claimBroadcastForSending`（アトミックUPDATE）で排他制御を実装
+
+#### その他バグ修正
+- シナリオ配信ウィンドウ: 21:00 → **23:00** に拡大
+- フレックスメッセージの altText（通知文言）を本文から自動抽出するよう修正
+- フォロー解除済みフレンドへのリマインダーを自動キャンセルするよう修正
+
+### Upgrade（マイグレーション適用）
+```bash
+wrangler d1 execute line-crm --file=packages/db/migrations/012_broadcast_conditions.sql --remote
+```
+※ 既にリモートD1への適用済み
+
+---
+
 ## v0.2.0 (2026-03-25)
 
 ### Breaking Changes
