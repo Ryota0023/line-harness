@@ -1,0 +1,23 @@
+name = "line-crm-worker"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+workers_dev = true
+account_id = "573fac554aa245b9f1ba66c17c9aa186"
+
+# API_KEY is set via `wrangler secret put API_KEY`
+# Do NOT hardcode secrets here
+
+[vars]
+WORKER_URL = "https://line-crm-worker.r3a5z8gnjhc4eb0ja328.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "line-crm"
+database_id = "9d4f258b-e7fd-4d93-a974-db2d41749e70"
+
+[[kv_namespaces]]
+binding = "IMAGES"
+id = "acc3b26eb81a40e0a94048d17505bfef"
+
+[triggers]
+crons = ["*/5 * * * *"]
